@@ -1,0 +1,48 @@
+# Out-of-source builds and generated build files
+build/
+build-*/
+dist/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CMakeUserPresets.json
+CMakeLists.txt.user*
+*.pro.user*
+.qmake.stash
+.qt/
+Testing/
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+*.pdb
+*.zip
+*.tar.gz
+*.sha256
+
+# Locally supplied or staged Tor binaries and private bridge files
+/tor-expert-bundle/
+/Tor_Link/tor-expert-bundle/
+tor-runtime/
+mosti.txt
+bridges.txt
+torrc
+bridges.local*
+torrc.local*
+preferences.ini
+proxy-recovery.json
+control-cookie
+control-port
+instance.lock
+
+# Local editor and agent instructions
+/AGENTS.md
+.vs/
+
+# Local logs and desktop metadata
+*.log
+.DS_Store
+Thumbs.db

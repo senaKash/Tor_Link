@@ -1,67 +1,65 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.22)
+project(Tor_Link VERSION 0.1 LANGUAGES CXX)
 
-# Имя проекта и версия
-project(Tor_Link VERSION 0.1)
+if(NOT WIN32)
+    message(FATAL_ERROR "Tor Link requires Windows.")
+endif()
 
-# Указываем стандарт C++
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets Network)
+qt_standard_project_setup(REQUIRES 6.8)
 
-# Проверяем наличие Qt
-find_package(Qt5 COMPONENTS Core Widgets Network REQUIRED)
+add_library(tor_controller STATIC
+    TorController.cpp TorController.h ConnectionProbe.cpp ConnectionProbe.h WindowsProxy.cpp WindowsProxy.h)
+target_compile_features(tor_controller PUBLIC cxx_std_17)
+target_link_libraries(tor_controller PUBLIC Qt6::Network PRIVATE wininet)
 
-# Указываем путь к OpenSSL вручную
-set(OPENSSL_ROOT_DIR "C:/Program Files/FireDaemon OpenSSL 3")
-set(OPENSSL_INCLUDE_DIR "C:/Program Files/FireDaemon OpenSSL 3/include")
-set(OPENSSL_LIBRARIES "C:/Program Files/FireDaemon OpenSSL 3/lib")
+qt_add_executable(Tor_Link WIN32 main.cpp MainWindow.cpp MainWindow.h MainWindow.ui)
+target_link_libraries(Tor_Link PRIVATE Qt6::Widgets tor_controller)
 
-# Найти пакет OpenSSL
-find_package(OpenSSL REQUIRED)
+set(TOR_EXPERT_BUNDLE "" CACHE PATH "Extracted, signature-verified Windows Tor Expert Bundle")
+if(NOT TOR_EXPERT_BUNDLE AND IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tor-expert-bundle")
+    set(TOR_EXPERT_BUNDLE "${CMAKE_CURRENT_SOURCE_DIR}/tor-expert-bundle")
+endif()
 
-# Добавляем исходные файлы проекта
-set(SOURCES
-    main.cpp
-    MainWindow.cpp
-    TorController.cpp
-)
+if(TOR_EXPERT_BUNDLE)
+    foreach(file IN ITEMS tor/tor.exe data/geoip data/geoip6)
+        if(NOT EXISTS "${TOR_EXPERT_BUNDLE}/${file}" OR IS_DIRECTORY "${TOR_EXPERT_BUNDLE}/${file}")
+            message(FATAL_ERROR "Invalid TOR_EXPERT_BUNDLE: missing file ${file}")
+        endif()
+    endforeach()
 
-set(HEADERS
-    MainWindow.h
-    TorController.h
-)
+    add_custom_target(tor_runtime ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${TOR_EXPERT_BUNDLE}/tor" "$<TARGET_FILE_DIR:Tor_Link>/tor-runtime/tor"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${TOR_EXPERT_BUNDLE}/data" "$<TARGET_FILE_DIR:Tor_Link>/tor-runtime/data"
+        VERBATIM)
+    add_dependencies(Tor_Link tor_runtime)
+else()
+    message(STATUS "Tor Expert Bundle absent. Supply tor-runtime next to Tor_Link.exe before connecting.")
+endif()
 
-set(UI_FILES
-    MainWindow.ui
-)
+if(TARGET Qt6::windeployqt)
+    add_custom_command(TARGET Tor_Link POST_BUILD
+        COMMAND Qt6::windeployqt --no-translations "$<TARGET_FILE:Tor_Link>"
+        VERBATIM)
+endif()
 
-# Генерируем файлы UI и заголовки для слотов/сигналов
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-set(CMAKE_AUTOUIC ON)
+install(TARGETS Tor_Link RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+if(TOR_EXPERT_BUNDLE)
+    install(DIRECTORY "${TOR_EXPERT_BUNDLE}/tor" "${TOR_EXPERT_BUNDLE}/data"
+        DESTINATION "${CMAKE_INSTALL_BINDIR}/tor-runtime")
+    if(IS_DIRECTORY "${TOR_EXPERT_BUNDLE}/docs")
+        install(DIRECTORY "${TOR_EXPERT_BUNDLE}/docs" DESTINATION "${CMAKE_INSTALL_BINDIR}/tor-runtime")
+    endif()
+endif()
+qt_generate_deploy_app_script(TARGET Tor_Link OUTPUT_SCRIPT deploy_script NO_TRANSLATIONS)
+install(SCRIPT "${deploy_script}")
 
-
-
-# Добавляем исполняемый файл
-add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${UI_FILES})
-
-# Указываем зависимости от Qt5 (Core, Widgets, Network) с ключевым словом PRIVATE
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::Core Qt5::Widgets Qt5::Network)
-
-# Добавляем OpenSSL зависимости с ключевым словом PRIVATE
-target_include_directories(${PROJECT_NAME} PRIVATE ${OPENSSL_INCLUDE_DIR})
-target_link_libraries(${PROJECT_NAME} PRIVATE ${OPENSSL_LIBRARIES})
-
-# Указываем путь к заголовочным файлам
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-
-
-
-# Создание файла конфигурации torrc (если нужно создать его автоматически)
-#configure_file(${CMAKE_CURRENT_SOURCE_DIR}/torrc ${CMAKE_BINARY_DIR}/torrc COPYONLY)
-
-# Копирование бинарного файла Tor в выходную директорию (если tor.exe находится рядом с проектом)
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${CMAKE_SOURCE_DIR}/tor.exe"
-    $<TARGET_FILE_DIR:${PROJECT_NAME}>
-)
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    qt_add_executable(TorControllerTest tests/TorControllerTest.cpp)
+    target_link_libraries(TorControllerTest PRIVATE tor_controller Qt6::Test)
+    add_test(NAME TorControllerTest COMMAND TorControllerTest)
+    set_tests_properties(TorControllerTest PROPERTIES
+        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Test>")
+endif()

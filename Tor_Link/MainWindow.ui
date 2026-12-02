@@ -3,73 +3,98 @@
  <class>MainWindow</class>
  <widget class="QMainWindow" name="MainWindow">
   <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>400</width>
-    <height>300</height>
-   </rect>
+   <rect><x>0</x><y>0</y><width>520</width><height>390</height></rect>
   </property>
-  <property name="windowTitle">
-   <string>Tor Bridge Connection</string>
-  </property>
+  <property name="windowTitle"><string>Tor Link</string></property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <widget class="QLabel" name="label_bridge_info">
-      <property name="text">
-       <string>Enter Bridge (optional):</string>
-      </property>
-    </widget>
-    </item>
-    <item>
-     <widget class="QLineEdit" name="lineEdit_bridge">
-      <property name="placeholderText">
-       <string>Example: 85.90.207.39:443 CD536075AC61D5A0C4202A137E4562C6FB7D82E4</string>
-      </property>
+     <widget class="QComboBox" name="comboBox_mode">
+      <property name="accessibleName"><string>Connection mode</string></property>
      </widget>
     </item>
     <item>
-     <widget class="QPushButton" name="pushButton_connect">
-      <property name="text">
-       <string>Connect to Tor</string>
-      </property>
+     <widget class="QComboBox" name="comboBox_proxy">
+      <property name="accessibleName"><string>Proxy mode</string></property>
      </widget>
     </item>
     <item>
-     <widget class="QLabel" name="label_torstatus">
-      <property name="text">
-       <string>Status: Not Connected</string>
-      </property>
-    </widget>
+     <widget class="QComboBox" name="comboBox_transport">
+      <property name="accessibleName"><string>Bundled transport</string></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPlainTextEdit" name="plainTextEdit_bridges">
+      <property name="placeholderText"><string>Paste one bridge per line</string></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="pushButton_import">
+      <property name="text"><string>Import bridge file</string></property>
+     </widget>
     </item>
     <item>
      <widget class="QLabel" name="label_bridge_info_link">
       <property name="text">
-       <string>&lt;a href=&quot;https://torscan-ru.ntc.party&quot;&gt;Get Bridges from torscan-ru.ntc.party&lt;/a&gt;</string>
+       <string>&lt;a href=&quot;https://bridges.torproject.org/&quot;&gt;Get bridges from the Tor Project&lt;/a&gt;</string>
       </property>
-      <property name="openExternalLinks">
-       <bool>true</bool>
-      </property>
-      <property name="textFormat">
-       <enum>Qt::RichText</enum>
-      </property>
-    </widget>
+      <property name="openExternalLinks"><bool>true</bool></property>
+      <property name="textFormat"><enum>Qt::RichText</enum></property>
+     </widget>
     </item>
     <item>
-     <widget class="QTextEdit" name="textEdit_log">
-      <property name="readOnly">
-       <bool>true</bool>
-      </property>
-      <property name="placeholderText">
-       <string>Tor connection log will appear here...</string>
-      </property>
-    </widget>
+     <widget class="QPushButton" name="pushButton_connect">
+      <property name="text"><string>Connect to Tor</string></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLabel" name="label_torstatus">
+      <property name="text"><string>Disconnected</string></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLineEdit" name="lineEdit_proxy">
+      <property name="accessibleName"><string>Local SOCKS5 proxy address</string></property>
+      <property name="readOnly"><bool>true</bool></property>
+      <property name="placeholderText"><string>Local SOCKS5 address appears after verification</string></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLabel" name="label_proxy_help">
+      <property name="text"><string>Set SOCKS5 and proxy DNS in each app you want to route through Tor.</string></property>
+      <property name="wordWrap"><bool>true</bool></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QProgressBar" name="progressBar">
+      <property name="accessibleName"><string>Tor bootstrap progress</string></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLabel" name="label_exit">
+      <property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLabel" name="label_detail">
+      <property name="wordWrap"><bool>true</bool></property>
+      <property name="textFormat"><enum>Qt::PlainText</enum></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="pushButton_diagnostics">
+      <property name="text"><string>Diagnostics</string></property>
+      <property name="checkable"><bool>true</bool></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPlainTextEdit" name="textEdit_log">
+      <property name="readOnly"><bool>true</bool></property>
+      <property name="placeholderText"><string>Tor connection progress appears here</string></property>
+     </widget>
     </item>
    </layout>
   </widget>
-  <widget class="QMenuBar" name="menubar"/>
-  <widget class="QStatusBar" name="statusbar"/>
  </widget>
  <resources/>
  <connections/>

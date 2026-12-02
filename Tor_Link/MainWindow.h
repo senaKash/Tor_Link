@@ -1,30 +1,31 @@
-#ifndef MAINWINDOW_H
+﻿#ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "TorController.h"  // Подключаем заголовок класса TorController
+#include <QSettings>
+#include "TorController.h"
 
-QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
-QT_END_NAMESPACE
 
-// Класс для главного окна приложения
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);  // Конструктор
-    ~MainWindow();  // Деструктор
-
-private slots:
-    void onConnectButtonClicked();  // Слот для обработки нажатия кнопки
-    void onTorLogUpdated(const QString &log);  // Слот для обновления лога
-    void onConnectedToNetwork(bool isConnected);  // Слот для обновления статуса сети
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow() override;
 
 private:
-    Ui::MainWindow *ui;  // Интерфейс пользователя
-    TorController *torController;  // Контроллер для управления Tor
+    void onConnectButtonClicked();
+    void onTorLogUpdated(const QString &log);
+    void onTorStateChanged(TorController::State state);
+    void importBridges();
+    void updateBridgeControls();
+    void updateProxyHelp();
+
+    Ui::MainWindow *ui;
+    TorController *torController;
+    QSettings preferences;
 };
 
-#endif // MAINWINDOW_H
+#endif
